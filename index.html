@@ -40,9 +40,9 @@ header{position:fixed;inset:0 0 auto 0;z-index:50;background:linear-gradient(180
 
 /* ---------- hero ---------- */
 .hero{position:relative;min-height:100svh;display:flex;align-items:center;padding:132px 0 76px;overflow:hidden;background:
-  linear-gradient(90deg,rgba(0,0,0,.95) 0%,rgba(0,0,0,.88) 34%,rgba(0,0,0,.46) 62%,rgba(0,0,0,.08) 100%),
-  linear-gradient(0deg,var(--bg) 0%,rgba(0,0,0,0) 30%),
-  var(--foto-hero) left 48vw top -4vh/64vw auto no-repeat,
+  linear-gradient(90deg,rgba(0,0,0,.97) 0%,rgba(0,0,0,.95) 38%,rgba(0,0,0,.74) 66%,rgba(0,0,0,.46) 100%),
+  linear-gradient(180deg,rgba(0,0,0,.06) 0,rgba(0,0,0,.14) 420px,rgba(0,0,0,.82) 640px,var(--bg) 760px),
+  var(--foto-hero) left 63vw top -2vh/42vw auto no-repeat,
   #000}
 .hero-grid{display:block;width:100%;max-width:1180px}
 .hero-copy{max-width:800px}
@@ -171,9 +171,9 @@ footer{padding:38px 0 46px;border-top:1px solid rgba(29,37,49,.55);color:var(--m
   .steps{grid-template-columns:repeat(2,1fr)}
   .navlinks{display:none}
   .hero{min-height:100svh;align-items:flex-start;padding:112px 0 58px;background:
-    linear-gradient(90deg,rgba(0,0,0,.92) 0%,rgba(0,0,0,.66) 48%,rgba(0,0,0,.12) 100%),
-    linear-gradient(180deg,rgba(0,0,0,.04) 0%,rgba(0,0,0,.16) 52%,rgba(0,0,0,.78) 84%,var(--bg) 100%),
-    var(--foto-hero) left -2vw top 54px/150vw auto no-repeat,
+    linear-gradient(90deg,rgba(0,0,0,.95) 0%,rgba(0,0,0,.76) 42%,rgba(0,0,0,.50) 72%,rgba(0,0,0,.36) 100%),
+    linear-gradient(180deg,rgba(0,0,0,.10) 0,rgba(0,0,0,.20) 300px,rgba(0,0,0,.86) 500px,var(--bg) 620px),
+    var(--foto-hero) left 34vw top 48px/min(104vw,620px) auto no-repeat,
     #000}
   .hero-copy{max-width:100%}
   .hero .label{font-size:.6rem;letter-spacing:.22em;padding:9px 14px}
@@ -184,6 +184,7 @@ footer{padding:38px 0 46px;border-top:1px solid rgba(29,37,49,.55);color:var(--m
   .hero .trust{display:grid;gap:9px;font-size:.86rem}
 }
 @media (max-width:600px){
+  .hero{background-position:0 0,0 0,20vw 48px;background-size:auto,auto,104vw auto}
   section{padding:76px 0}
   .g3,.g2,.work-grid,.steps{grid-template-columns:1fr}
   .facts{grid-template-columns:1fr}
