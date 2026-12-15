@@ -139,13 +139,10 @@ h2 .hl{color:var(--accent)}
 .fd-viewport{overflow:hidden;background:transparent;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
           mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
-.fd-track{display:flex;width:max-content;transition:none;cursor:default;touch-action:pan-y;
-  animation:fd-stream 46s linear infinite;will-change:transform}
-#carrossel-impressos .fd-track{animation:fd-stream-rev 46s linear infinite}
-#carrossel-identidade-visual .fd-track{animation:fd-stream 46s linear infinite}
-.fd-carousel:hover .fd-track,.fd-carousel:focus-within .fd-track,.fd-carousel:active .fd-track{animation-play-state:paused}
-@keyframes fd-stream{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@keyframes fd-stream-rev{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+.fd-track{display:flex;width:max-content;transition:none;cursor:grab;touch-action:pan-y;
+  will-change:transform;user-select:none;-webkit-user-select:none}
+.fd-track.dragging{cursor:grabbing}
+.fd-track img{-webkit-user-drag:none}
 .fd-slide{flex:0 0 auto;width:clamp(220px,24vw,304px);margin:0 8px 0 0;background:var(--bg2);
   border:0;border-radius:12px;box-shadow:none;overflow:hidden}
 .fd-slide img,.fd-slide video{display:block;width:100%;height:clamp(280px,32vw,380px);object-fit:contain;background:var(--bg2);pointer-events:none}
@@ -155,12 +152,8 @@ h2 .hl{color:var(--accent)}
 @media (max-width:600px){
   .fd-slide{width:min(64vw,240px);margin-right:6px}
   .fd-slide img,.fd-slide video{height:300px}
-  .fd-track{animation-duration:38s}
-  #carrossel-impressos .fd-track{animation-duration:38s}
-  #carrossel-identidade-visual .fd-track{animation-duration:38s}
 }
 @media (prefers-reduced-motion:reduce){
-  .fd-track{animation:none!important}
   .fd-viewport{overflow-x:auto;-webkit-mask-image:none;mask-image:none}
 }
 
@@ -609,9 +602,12 @@ footer{padding:38px 0 46px;border-top:1px solid rgba(29,37,49,.55);color:var(--m
   document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});
 })();
 
-  /* trabalhos: fileiras automáticas em loop (duplica as artes p/ emenda invisível) */
+  /* trabalhos: loops automáticos arrastáveis (duplica as artes p/ emenda invisível).
+     Anda sozinho, o usuário arrasta p/ direita/esquerda e, ao soltar,
+     retoma automaticamente do mesmo ponto após uma pausa curta. */
   document.querySelectorAll('.fd-carousel').forEach(function(root){
     var track=root.querySelector('.fd-track'); if(!track) return;
+    var viewport=root.querySelector('.fd-viewport')||root;
     var slides=Array.prototype.slice.call(track.children);
     slides.forEach(function(slide){
       var clone=slide.cloneNode(true);
@@ -620,12 +616,103 @@ footer{padding:38px 0 46px;border-top:1px solid rgba(29,37,49,.55);color:var(--m
       var img=clone.querySelector('img'); if(img){img.alt='';img.loading='lazy';}
       track.appendChild(clone);
     });
-    /* toque/clique pausa, soltar retoma */
-    root.addEventListener('pointerdown',function(){track.style.animationPlayState='paused';});
-    ['pointerup','pointercancel','pointerleave'].forEach(function(ev){
-      root.addEventListener(ev,function(){track.style.animationPlayState='';});
+
+    var reverse=(root.id==='carrossel-impressos');
+    var dir=reverse?1:-1;
+    var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var half=0, offset=0, dragging=false, hovering=false, focused=false;
+    var resumeAt=0, inertia=0, lastFrame=0;
+
+    function measure(){
+      var ratio=half?offset/half:0;
+      half=track.scrollWidth/2;
+      offset=half?ratio*half:0;
+    }
+    function wrap(){
+      if(!half) return;
+      offset=((offset%half)+half)%half;
+      if(offset>0) offset-=half;
+    }
+    function apply(){ track.style.transform='translate3d('+offset+'px,0,0)'; }
+    function speed(){ /* px por ms: volta completa em 46s desktop, 38s mobile */
+      return half/((window.innerWidth<=600?38:46)*1000);
+    }
+
+    measure();
+    if(reverse) offset=-half;
+    wrap(); apply();
+    window.addEventListener('resize',function(){ measure(); wrap(); apply(); });
+    window.addEventListener('load',function(){ measure(); wrap(); apply(); });
+
+    function frame(now){
+      requestAnimationFrame(frame);
+      if(!lastFrame){ lastFrame=now; return; }
+      var dt=Math.min(now-lastFrame,50); lastFrame=now;
+      if(dragging||hovering||focused||reduced||!half) return;
+      if(inertia){
+        offset+=inertia*dt;
+        inertia*=Math.pow(0.94,dt/16.7);
+        if(Math.abs(inertia)<0.02){ inertia=0; resumeAt=now+1200; }
+      }else if(now>=resumeAt){
+        offset+=dir*speed()*dt;
+      }else{
+        return;
+      }
+      wrap(); apply();
+    }
+    requestAnimationFrame(frame);
+
+    /* hover/foco pausam no desktop; arrastar tem prioridade */
+    root.addEventListener('pointerenter',function(e){ if(e.pointerType==='mouse') hovering=true; });
+    root.addEventListener('pointerleave',function(e){ if(e.pointerType==='mouse') hovering=false; });
+    root.addEventListener('focusin',function(){ focused=true; });
+    root.addEventListener('focusout',function(){ focused=false; });
+
+    /* arrastar com dedo ou mouse; gesto vertical continua rolando a página
+       (touch-action:pan-y no CSS entrega só o arrasto horizontal) */
+    var pointerId=null,startX=0,startY=0,lastX=0,lastT=0,velocity=0,candidate=false;
+    viewport.addEventListener('pointerdown',function(e){
+      if(pointerId!==null) return;
+      pointerId=e.pointerId; candidate=true; dragging=false;
+      startX=lastX=e.clientX; startY=e.clientY; lastT=performance.now(); velocity=0;
+      inertia=0;
     });
+    viewport.addEventListener('pointermove',function(e){
+      if(e.pointerId!==pointerId||!candidate) return;
+      var now=performance.now();
+      if(!dragging){
+        var dx=e.clientX-startX, dy=e.clientY-startY;
+        if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>8){ candidate=false; pointerId=null; return; }
+        if(Math.abs(dx)<=6) return;
+        dragging=true;
+        track.classList.add('dragging');
+        try{ viewport.setPointerCapture(e.pointerId); }catch(err){}
+        lastX=e.clientX; lastT=now;
+        return;
+      }
+      var step=e.clientX-lastX, dt=Math.max(now-lastT,1);
+      offset+=step; wrap(); apply();
+      velocity=velocity*0.7+(step/dt)*0.3;
+      lastX=e.clientX; lastT=now;
+    });
+    function endDrag(e){
+      if(e.pointerId!==pointerId) return;
+      if(dragging){
+        inertia=Math.max(-1.1,Math.min(1.1,velocity));
+        if(Math.abs(inertia)<0.05) inertia=0;
+        resumeAt=performance.now()+(inertia?0:1500);
+      }else{
+        /* toque simples: pausa curta e volta a andar, sem travar */
+        resumeAt=performance.now()+800;
+      }
+      dragging=false; candidate=false; pointerId=null;
+      track.classList.remove('dragging');
+    }
+    viewport.addEventListener('pointerup',endDrag);
+    viewport.addEventListener('pointercancel',endDrag);
+    viewport.addEventListener('dragstart',function(e){ e.preventDefault(); });
   });
+
 </script>
 </body>
 </html>
