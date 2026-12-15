@@ -157,6 +157,32 @@ h2 .hl{color:var(--accent)}
   .fd-viewport{overflow-x:auto;-webkit-mask-image:none;mask-image:none}
 }
 
+
+/* ---------- prova: +300 trabalhos ---------- */
+.proof-strip{background:linear-gradient(90deg,rgba(25,195,230,.13),rgba(25,195,230,.035) 46%,transparent);border-top:1px solid rgba(25,195,230,.32);border-bottom:1px solid var(--line)}
+.proof-grid{display:grid;grid-template-columns:1.25fr 1fr 1fr;align-items:center}
+.proof-item{padding:28px 30px}
+.proof-item+.proof-item{border-left:1px solid var(--line)}
+.proof-item b{display:block;font-size:1.02rem;line-height:1.3}
+.proof-item span{display:block;color:var(--muted);font-size:.9rem;margin-top:4px}
+.proof-main{display:flex;align-items:center;gap:18px}
+.proof-number{font-size:clamp(3rem,5vw,4.4rem);font-weight:900;line-height:.95;letter-spacing:-.045em;color:var(--accent);white-space:nowrap}
+.proof-main b{font-size:1.08rem}
+.proof-300{position:relative;display:flex;align-items:center;gap:clamp(22px,4vw,52px);margin:-14px 0 46px;padding:clamp(26px,4vw,42px);overflow:hidden;background:linear-gradient(115deg,rgba(25,195,230,.16),rgba(14,18,25,.92) 52%,rgba(230,62,158,.08));border:1px solid rgba(25,195,230,.42);border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.28)}
+.proof-300::after{content:"";position:absolute;right:-70px;top:-110px;width:280px;height:280px;border:1px solid rgba(25,195,230,.24);border-radius:50%;box-shadow:0 0 0 42px rgba(25,195,230,.035),0 0 0 88px rgba(25,195,230,.02);pointer-events:none}
+.proof-300 .proof-number{font-size:clamp(4.6rem,10vw,8.2rem);text-shadow:0 0 42px rgba(25,195,230,.24)}
+.proof-300-copy{position:relative;z-index:1;max-width:34rem}
+.proof-300-copy small{display:block;color:var(--accent);font-size:.72rem;font-weight:900;letter-spacing:.22em;text-transform:uppercase;margin-bottom:10px}
+.proof-300-copy h3{font-size:clamp(1.55rem,3vw,2.35rem);line-height:1.12;letter-spacing:-.02em}
+.proof-300-copy p{color:var(--muted);margin-top:10px;font-size:1rem}
+@media (max-width:760px){
+  .proof-grid{grid-template-columns:1fr}
+  .proof-item{padding:22px 0}
+  .proof-item+.proof-item{border-left:0;border-top:1px solid var(--line);padding-top:18px}
+  .proof-300{align-items:flex-start;flex-direction:column;gap:14px;margin-top:-24px}
+  .proof-300 .proof-number{font-size:clamp(4.4rem,24vw,6.4rem)}
+}
+
 /* ---------- processo ---------- */
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
 .step{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:30px 26px}
@@ -296,6 +322,19 @@ footer{padding:38px 0 46px;border-top:1px solid rgba(29,37,49,.55);color:var(--m
     </div>
   </div>
 
+
+  <!-- PROVA -->
+  <div class="proof-strip" aria-label="Mais de 300 trabalhos bem-sucedidos">
+    <div class="wrap proof-grid">
+      <div class="proof-item proof-main reveal">
+        <div class="proof-number count-300" data-target="300">+300</div>
+        <div><b>trabalhos bem-sucedidos</b><span>Projetos entregues para igrejas, empresas e profissionais.</span></div>
+      </div>
+      <div class="proof-item reveal"><b>Do feed ao outdoor</b><span>Flyer, social media, impressão e divulgação no mesmo padrão.</span></div>
+      <div class="proof-item reveal"><b>Tudo em um só lugar</b><span>Design, site, impressão e tráfego sem depender de vários fornecedores.</span></div>
+    </div>
+  </div>
+
   <!-- PRA QUEM É -->
   <section class="alt" id="pra-quem">
     <div class="wrap">
@@ -340,6 +379,15 @@ footer{padding:38px 0 46px;border-top:1px solid rgba(29,37,49,.55);color:var(--m
         <span class="label">Trabalhos</span>
         <h2>Arte que para o scroll <span class="hl">e enche o ambiente</span></h2>
         <p>Cada projeto nasce do seu tema, do seu público e da sua data. Começando pelos flyers de igreja: artes reais criadas para congressos, vigílias e cultos — do feed ao outdoor.</p>
+      </div>
+
+      <div class="proof-300 reveal" aria-label="Mais de 300 trabalhos bem-sucedidos">
+        <div class="proof-number count-300" data-target="300">+300</div>
+        <div class="proof-300-copy">
+          <small>Experiência que aparece no resultado</small>
+          <h3>Mais de 300 trabalhos bem-sucedidos</h3>
+          <p>Flyers, identidades, impressos e sites criados para divulgar cultos, eventos, empresas e profissionais com presença profissional.</p>
+        </div>
       </div>
             <div class="fd-carousel reveal" id="carrossel-igreja" aria-roledescription="carrossel" aria-label="Flyers de igreja criados pela Farias Design">
         <div class="fd-carousel-head"><div><b>Flyers de igreja</b><span>Artes reais, do feed ao outdoor</span></div><span class="fd-count" aria-hidden="true"><span class="fd-atual">1</span> / 15</span></div>
@@ -712,6 +760,31 @@ footer{padding:38px 0 46px;border-top:1px solid rgba(29,37,49,.55);color:var(--m
     viewport.addEventListener('pointercancel',endDrag);
     viewport.addEventListener('dragstart',function(e){ e.preventDefault(); });
   });
+
+
+  /* contagem do +300 ao entrar na tela */
+  (function(){
+    var els=document.querySelectorAll('.count-300');
+    var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function finish(el){ el.textContent='+'+el.dataset.target; }
+    if(reduced||!('IntersectionObserver' in window)){ els.forEach(finish); return; }
+    var io300=new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(!entry.isIntersecting) return;
+        io300.unobserve(entry.target);
+        var el=entry.target,target=parseInt(el.dataset.target,10)||300,start=null;
+        function tick(now){
+          if(!start) start=now;
+          var t=Math.min((now-start)/1400,1);
+          var eased=1-Math.pow(1-t,3);
+          el.textContent='+'+Math.round(target*eased);
+          if(t<1) requestAnimationFrame(tick); else finish(el);
+        }
+        requestAnimationFrame(tick);
+      });
+    },{threshold:.45});
+    els.forEach(function(el){ io300.observe(el); });
+  })();
 
 </script>
 </body>
