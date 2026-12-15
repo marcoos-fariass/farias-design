@@ -146,14 +146,14 @@ h2 .hl{color:var(--accent)}
 .fd-carousel:hover .fd-track,.fd-carousel:focus-within .fd-track,.fd-carousel:active .fd-track{animation-play-state:paused}
 @keyframes fd-stream{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @keyframes fd-stream-rev{from{transform:translateX(-50%)}to{transform:translateX(0)}}
-.fd-slide{flex:0 0 auto;width:clamp(232px,27vw,332px);margin:0 18px 0 0;background:var(--card);
-  border:1px solid var(--line);border-radius:18px;overflow:hidden}
-.fd-slide img,.fd-slide video{display:block;width:100%;height:clamp(280px,32vw,380px);object-fit:contain;background:#070a0f;pointer-events:none}
+.fd-slide{flex:0 0 auto;width:clamp(220px,24vw,304px);margin:0 8px 0 0;background:var(--bg2);
+  border:0;border-radius:12px;box-shadow:none;overflow:hidden}
+.fd-slide img,.fd-slide video{display:block;width:100%;height:clamp(280px,32vw,380px);object-fit:contain;background:var(--bg2);pointer-events:none}
 .fd-slide figcaption{position:static;display:block;padding:14px 18px 16px;background:none}
 .fd-slide figcaption b{display:block;font-size:.98rem}
 .fd-slide figcaption span{display:block;color:var(--muted2);font-size:.83rem;text-align:left;margin-top:2px}
 @media (max-width:600px){
-  .fd-slide{width:min(72vw,300px);margin-right:14px}
+  .fd-slide{width:min(64vw,240px);margin-right:6px}
   .fd-slide img,.fd-slide video{height:300px}
   .fd-track{animation-duration:38s}
   #carrossel-impressos .fd-track{animation-duration:38s}
