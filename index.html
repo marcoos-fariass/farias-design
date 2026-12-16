@@ -286,6 +286,13 @@ footer{padding:38px 0 46px;border-top:1px solid rgba(29,37,49,.55);color:var(--m
   .hero-logo{width:76px;top:-24px}
   .about-card,.builder{padding:28px 22px}
 }
+
+  /* hero: frase digitando ao entrar, depois fixa */
+  .hero h1 .line{min-height:.98em}
+  .hero h1 .tw-cursor{display:inline-block;width:.07em;height:.82em;margin-left:.07em;background:var(--accent);vertical-align:-.06em;box-shadow:0 0 18px rgba(25,195,230,.65);animation:tw-blink .72s steps(1) infinite;transition:opacity .45s ease}
+  .hero h1 .tw-cursor.tw-done{opacity:0;animation:none}
+  @keyframes tw-blink{0%,55%{opacity:1}56%,100%{opacity:0}}
+  @media (prefers-reduced-motion: reduce){.hero h1 .tw-cursor{display:none}}
 </style>
 </head>
 <body>
@@ -307,7 +314,43 @@ footer{padding:38px 0 46px;border-top:1px solid rgba(29,37,49,.55);color:var(--m
     <div class="wrap hero-grid">
       <div class="hero-copy">
         <span class="label">Precisando de uma arte que vende?</span>
-        <h1><span class="line">Tudo em</span><span class="line">tecnologia e</span><span class="line">comunicação</span><span class="line">visual,</span><span class="line hl">em um só</span><span class="line hl">lugar.</span></h1>
+        <h1 id="heroTitle" aria-label="Tudo em tecnologia e comunicação visual, em um só lugar."><span class="line">Tudo em</span><span class="line">tecnologia e</span><span class="line">comunicação</span><span class="line">visual,</span><span class="line hl">em um só</span><span class="line hl">lugar.</span></h1>
+        <script>
+        (function(){
+          var title=document.getElementById('heroTitle');
+          if(!title||window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          var lines=Array.prototype.slice.call(title.querySelectorAll('.line'));
+          var texts=lines.map(function(line){return line.textContent;});
+          var cursor=document.createElement('span');
+          cursor.className='tw-cursor'; cursor.setAttribute('aria-hidden','true');
+          lines.forEach(function(line){line.setAttribute('aria-hidden','true');line.textContent='';});
+          var li=0, ci=0;
+          function placeCursor(){ lines[Math.min(li,lines.length-1)].appendChild(cursor); }
+          function finish(){
+            cursor.classList.add('tw-done');
+            setTimeout(function(){ if(cursor.parentNode) cursor.parentNode.removeChild(cursor); },500);
+          }
+          function tick(){
+            if(li>=lines.length){ finish(); return; }
+            var text=texts[li];
+            if(ci<text.length){
+              var ch=text.charAt(ci);
+              lines[li].insertBefore(document.createTextNode(ch),cursor.parentNode===lines[li]?cursor:null);
+              ci++; placeCursor();
+              var delay=18+Math.random()*20;
+              if(ch===' ') delay+=12;
+              if(ch===',') delay+=90;
+              setTimeout(tick,delay);
+            }else{
+              li++; ci=0;
+              if(li<lines.length){ placeCursor(); setTimeout(tick,60); }
+              else finish();
+            }
+          }
+          placeCursor();
+          setTimeout(tick,180);
+        })();
+        </script>
         <p class="hero-sub">A <strong>Farias Design</strong> cria o flyer do seu evento, a identidade do seu perfil, o site da sua empresa, imprime o material e anuncia para o público certo. Sem depender de cinco fornecedores para ser levado a sério.</p>
         <div class="hero-cta">
           <a class="btn" href="#orcamento">Pedir orçamento agora</a>
